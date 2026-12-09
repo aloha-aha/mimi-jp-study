@@ -441,6 +441,7 @@ details.ep[open] .chev{transform:rotate(180deg)}
   .eyebrow .pill{font-size:11px;padding:5px 10px;letter-spacing:.05em}
   .eyebrow .pill.plain{display:none}
   .eyebrow{gap:6px;margin-bottom:14px}
+  .linkbtn{min-height:44px;display:inline-flex;align-items:center;padding:4px 2px}
   .ep-no{padding:7px 9px}
   .ep-no b{font-size:16px}
   .trust{gap:6px 14px;font-size:13px}
