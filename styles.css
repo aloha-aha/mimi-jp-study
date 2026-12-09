@@ -320,7 +320,7 @@ details.ep[open] .chev{transform:rotate(180deg)}
 .field input::placeholder,.field textarea::placeholder{color:#B9A4AE}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--sakura-3);background:#fff;box-shadow:0 0 0 4px rgba(252,231,243,.55)}
 .field textarea{min-height:96px;resize:vertical}
-.field .after{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field .after{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
 .linkbtn{
   background:none;border:none;padding:4px 0;color:var(--wine-2);font:inherit;font-size:13.5px;
   text-decoration:underline;text-underline-offset:.2em;cursor:pointer;
@@ -345,6 +345,7 @@ details.ep[open] .chev{transform:rotate(180deg)}
 .done-card .txt{display:grid;gap:4px}
 .done-card .txt b{font-family:var(--serif);font-size:1.06rem;color:var(--ok)}
 .done-card .txt span{font-size:14px;color:var(--ink-2);line-height:1.7}
+.wb-actions input[type="file"]{display:none}
 .wb-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:18px}
 .wb-actions .spacer{flex:1 1 0}
 .save-state{font-size:13px;color:var(--ok);min-height:1.4em}
@@ -355,7 +356,8 @@ details.ep[open] .chev{transform:rotate(180deg)}
 /* ---------- save / pwa ---------- */
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
 .grid-3 h3{font-size:1.02rem;color:var(--wine);display:flex;align-items:center;gap:9px}
-.grid-3 h3 .ic{width:30px;height:30px;border-radius:9px;background:#FFF1F7;border:1px solid var(--line);display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.grid-3 h3 .ic{width:30px;height:30px;border-radius:9px;background:#FFF1F7;border:1px solid var(--line);display:grid;place-items:center;font-size:15px;flex:0 0 auto;color:#8A4B6E}
+.grid-3 h3 .ic svg{width:16px;height:16px}
 .grid-3 p,.grid-3 li{font-size:14.8px;color:var(--ink-2);line-height:1.85}
 .grid-3 ol{counter-reset:i;display:grid;gap:6px;margin-top:4px}
 .grid-3 ol li{counter-increment:i;display:grid;grid-template-columns:auto 1fr;gap:8px}
