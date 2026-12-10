@@ -720,6 +720,17 @@
         var parsed = JSON.parse(String(reader.result));
         var raw = parsed && parsed.data ? parsed.data : parsed;
         if (!raw || typeof raw !== "object") throw new Error("shape");
+
+        // 2026-12-09 までの「学習ノート」（チェックとメモ）から、メモだけを引きつぐ
+        var migrated = false;
+        if (raw.memos && typeof raw.memos === "object" && !raw.quiz && !raw.folderOk) {
+          var old = raw;
+          raw = clone(DEFAULT);
+          if (typeof old.memos.folder === "string") raw.folder = old.memos.folder.slice(0, 120);
+          if (typeof old.memos.aloha === "string") raw.aloha = old.memos.aloha.slice(0, 300);
+          migrated = true;
+        }
+
         state = normalize(raw);
         save(true);
         renderEpisodes();
@@ -731,7 +742,9 @@
         updateStep4();
         updateStickerBook(false);
         if (location.hash.indexOf("#lesson") === 0) showStep(canOpen(state.step) ? state.step : nextStep(), { silent: true });
-        toast("読みこみました。続きから、どうぞ。");
+        toast(migrated
+          ? "前のノートのメモを、STEP 2 と 3 に移しました。レッスンは STEP 1 から。"
+          : "読みこみました。続きから、どうぞ。");
       } catch (e) {
         toast("このファイルは読みこめませんでした。このレッスンの「書き出した」ファイルをえらんでください。");
       } finally {
