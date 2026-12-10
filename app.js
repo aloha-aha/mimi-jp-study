@@ -1,247 +1,701 @@
 /* =====================================================================
-   ミミといっしょに、ひとりでできる！ — script
-   端末内の保存（localStorage）・書き出し／読みこむ・10話の一覧の描画。
-   外へ送る通信は、ありません。オフライン用のファイルを取ってくるだけです。
+   ミミと過ごす 優雅な毎日 ― はじめての10ステップ — レッスンの中身
+   ・4つのステップ（写真をえらぶ／フォルダ／アロハ／クリアとシール）
+   ・きろくは、この端末（localStorage）だけに保存します。
+   ・外へ送る通信は、ありません。
    ===================================================================== */
 (function () {
   "use strict";
 
-  var KEY = "mimi-jp-study.v1";
+  var KEY = "mimi-jp-study.v2";
+  var BOOK_TOTAL = 10;
 
   var DEFAULT = {
-    v: 1,
-    checks: { photo: false, folder: false, aloha: false },
-    memos: { photo: "", folder: "", aloha: "" },
-    completedAt: null
+    v: 2,
+    step: 1,
+    quiz: null,          // "a" になったら STEP 1 完了
+    quizTries: 0,
+    folder: "",
+    folderOk: false,
+    aloha: "",
+    alohaDone: false,
+    completedAt: null,   // ISO 文字列
+    stickers: []         // [1] など
   };
 
   var state = load();
+  var currentStep = 1;
+  var lastFocus = null;
+  var typeTimer = null;
+  var savedTimer = null;
 
-  /* ---------------- 保存 ---------------- */
+  /* ---------------------------------------------------------------
+     保存と読みこみ
+     --------------------------------------------------------------- */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return clone(DEFAULT);
-      var p = JSON.parse(raw);
-      return normalize(p);
+      return normalize(JSON.parse(raw));
     } catch (e) {
       return clone(DEFAULT);
     }
   }
 
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-
   function normalize(p) {
     var s = clone(DEFAULT);
     if (!p || typeof p !== "object") return s;
-    if (p.checks && typeof p.checks === "object") {
-      ["photo", "folder", "aloha"].forEach(function (k) {
-        s.checks[k] = p.checks[k] === true;
-      });
+    if (p.quiz === "a" || p.quiz === "b" || p.quiz === "c" || p.quiz === "d") s.quiz = p.quiz === "a" ? "a" : null;
+    if (typeof p.quizTries === "number" && p.quizTries >= 0) s.quizTries = Math.min(99, Math.floor(p.quizTries));
+    if (typeof p.folder === "string") s.folder = p.folder.slice(0, 120);
+    s.folderOk = p.folderOk === true;
+    if (typeof p.aloha === "string") s.aloha = p.aloha.slice(0, 300);
+    s.alohaDone = p.alohaDone === true;
+    if (typeof p.completedAt === "string" && p.completedAt) s.completedAt = p.completedAt;
+    if (Array.isArray(p.stickers)) {
+      s.stickers = p.stickers.filter(function (n) {
+        return typeof n === "number" && n >= 1 && n <= BOOK_TOTAL;
+      }).filter(function (n, i, arr) { return arr.indexOf(n) === i; });
     }
-    if (p.memos && typeof p.memos === "object") {
-      ["photo", "folder", "aloha"].forEach(function (k) {
-        if (typeof p.memos[k] === "string") s.memos[k] = p.memos[k].slice(0, 2000);
-      });
-    }
-    if (typeof p.completedAt === "string") s.completedAt = p.completedAt;
+    if (s.completedAt && s.stickers.indexOf(1) === -1) s.stickers.push(1);
+    if (typeof p.step === "number" && p.step >= 1 && p.step <= 4) s.step = Math.floor(p.step);
+
+    // 完了しているのに、前の段階が抜けていたら、そろえる
+    // 段階の飛びは、canOpen() と showStep() で防ぐ
     return s;
   }
 
-  var saveTimer = null;
   function save(immediate) {
-    clearTimeout(saveTimer);
-    var write = function () {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-        flashSaved();
-      } catch (e) {
-        setSaveState("この端末に保存できませんでした（ブラウザの設定をご確認ください）", true);
-      }
-    };
-    if (immediate) write();
-    else saveTimer = setTimeout(write, 260);
-  }
-
-  var savedTimer = null;
-  function flashSaved() {
-    setSaveState("保存しました", false);
     clearTimeout(savedTimer);
-    savedTimer = setTimeout(function () { setSaveState("", false); }, 2200);
-  }
-  function setSaveState(text, isError) {
-    var el = document.getElementById("saveState");
-    if (!el) return;
-    el.textContent = text;
-    el.style.color = isError ? "#9A3A33" : "";
-  }
-
-  function todayJa() {
     try {
-      return new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
+      localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
-      return "";
+      toast("この端末に保存できませんでした。ブラウザの設定をご確認ください。");
+      return;
     }
-  }
-  function isoDay() {
-    var d = new Date();
-    var m = String(d.getMonth() + 1).padStart(2, "0");
-    var day = String(d.getDate()).padStart(2, "0");
-    return d.getFullYear() + "-" + m + "-" + day;
+    flashSaved();
+    if (immediate) { /* noop */ }
   }
 
-  /* ---------------- 画面の更新 ---------------- */
-  var TASKS = [
-    { key: "photo", check: "check-photo", memo: "memo-photo", label: "写真を一枚えらびました" },
-    { key: "folder", check: "check-folder", memo: "memo-folder", label: "写真を新しいフォルダに移しました" },
-    { key: "aloha", check: "check-aloha", memo: "memo-aloha", label: "アロハに言う最初の一文を書きました" }
-  ];
+  function flashSaved() {
+    var els = [document.getElementById("lessonSave"), document.getElementById("saveState")];
+    els.forEach(function (el) {
+      if (!el) return;
+      el.textContent = "保存しました";
+      el.style.color = "";
+    });
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(function () {
+      els.forEach(function (el) { if (el) el.textContent = ""; });
+    }, 1800);
+  }
+
+  function today8() {
+    var d = new Date();
+    return String(d.getFullYear()) +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      String(d.getDate()).padStart(2, "0");
+  }
+
+  /* ---------------------------------------------------------------
+     段階の状態
+     --------------------------------------------------------------- */
+  function stepDone(n) {
+    if (n === 1) return state.quiz === "a";
+    if (n === 2) return state.folderOk;
+    if (n === 3) return state.alohaDone;
+    if (n === 4) return !!state.completedAt;
+    return false;
+  }
 
   function doneCount() {
-    return TASKS.filter(function (t) { return state.checks[t.key]; }).length;
+    var n = 0;
+    for (var i = 1; i <= 4; i++) if (stepDone(i)) n++;
+    return n;
   }
 
-  function updateUI() {
-    var n = doneCount();
+  function allowedStep() {
+    if (!state.quiz) return 2;
+    if (!state.folderOk) return 3;
+    if (!state.alohaDone) return 4;
+    return 4;
+  }
 
-    TASKS.forEach(function (t) {
-      var wrap = document.querySelector('.task[data-task="' + t.key + '"]');
-      var box = document.getElementById(t.check);
-      if (box) box.checked = state.checks[t.key];
-      if (wrap) wrap.classList.toggle("is-done", state.checks[t.key]);
+  function canOpen(n) {
+    if (n <= 1) return true;
+    if (n === 2) return state.quiz === "a";
+    if (n === 3) return state.quiz === "a" && state.folderOk;
+    if (n === 4) return state.quiz === "a" && state.folderOk && state.alohaDone;
+    return false;
+  }
+
+  /* ---------------------------------------------------------------
+     画面の共通部分
+     --------------------------------------------------------------- */
+  function updateHeader() {
+    var age = state.completedAt ? 1 : 0;
+    var v = document.getElementById("ageVal");
+    if (v) v.textContent = age + "歳";
+    var n = state.stickers.length;
+    var count = document.getElementById("bookCount");
+    if (count) count.textContent = n + "/" + BOOK_TOTAL;
+    var bookBtn = document.getElementById("bookOpen");
+    if (bookBtn) bookBtn.setAttribute("aria-label", "シール帳をひらく。シール " + n + "枚、" + BOOK_TOTAL + "枚のうち");
+    var fill = document.getElementById("barFill");
+    if (fill) fill.style.width = (doneCount() / 4 * 100) + "%";
+    var chip = document.getElementById("ageChip");
+    if (chip) chip.setAttribute("aria-label", n ? "いま " + age + "歳、シール " + n + "枚" : "いま " + age + "歳");
+  }
+
+  function updateStartLabel() {
+    var el = document.getElementById("startLabel");
+    if (!el) return;
+    if (state.completedAt) el.textContent = "第1話を、もう一度見る";
+    else if (state.quiz === "a" && state.folderOk && state.alohaDone) el.textContent = "STEP 4 で、クリアを祝う";
+    else if (state.quiz === "a" || state.folderOk) el.textContent = "つづきから、はじめる（STEP " + nextStep() + "）";
+    else el.textContent = "第1話のレッスンを、はじめる";
+    var s = document.getElementById("startBtn");
+    if (s) s.setAttribute("href", "#lesson/" + nextStep());
+  }
+
+  function nextStep() {
+    if (!state.quiz) return 1;
+    if (!state.folderOk) return 2;
+    if (!state.alohaDone) return 3;
+    return 4;
+  }
+
+  /* ---------------------------------------------------------------
+     10話の一覧
+     --------------------------------------------------------------- */
+  function renderEpisodes() {
+    var host = document.getElementById("epList");
+    if (!host || !window.MIMI_EPISODES) return;
+    var noscript = host.querySelector("noscript");
+    host.innerHTML = "";
+    if (noscript) host.appendChild(noscript);
+
+    var lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+
+    window.MIMI_EPISODES.forEach(function (ep) {
+      var li = document.createElement("li");
+      var isOne = ep.no === 1;
+      var done = isOne && !!state.completedAt;
+      li.className = "ep " + (isOne ? (done ? "done" : "open") : "locked");
+
+      var status;
+      var inner;
+
+      if (isOne) {
+        var a = document.createElement("a");
+        a.className = "ep-link";
+        a.href = "#lesson/" + nextStep();
+        status = document.createElement("span");
+        status.className = "status";
+        status.innerHTML = (done ? checkSvg : "") + (done ? "クリア" : "公開中");
+        inner = a;
+      } else {
+        var div = document.createElement("div");
+        div.className = "ep-link";
+        status = document.createElement("span");
+        status.className = "status";
+        status.innerHTML = lockSvg + "これから";
+        inner = div;
+      }
+
+      var no = document.createElement("span");
+      no.className = "no";
+      no.innerHTML = "第<b>" + ep.no + "</b>話";
+
+      var t = document.createElement("span");
+      t.className = "t";
+      t.textContent = ep.title;
+      var small = document.createElement("small");
+      small.textContent = "ミミ " + ep.age + "歳 · 目安 " + ep.time;
+      t.appendChild(small);
+
+      inner.appendChild(no);
+      inner.appendChild(t);
+      inner.appendChild(status);
+      li.appendChild(inner);
+      if (isOne) {
+        li.addEventListener("click", function (e) {
+          if (e.target.closest("a")) return;
+          location.hash = "lesson/" + nextStep();
+        });
+      } else {
+        li.addEventListener("click", function () {
+          toast("第" + ep.no + "話は、公開まで、もう少し。毎週1話ずつ、お届けします。");
+        });
+      }
+      host.appendChild(li);
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     レール（4ステップ）
+     --------------------------------------------------------------- */
+  function renderRail() {
+    var items = document.querySelectorAll(".rail-item");
+    Array.prototype.forEach.call(items, function (item) {
+      var n = Number(item.getAttribute("data-step"));
+      item.classList.toggle("done", stepDone(n));
+      item.classList.toggle("now", n === currentStep);
+      item.classList.toggle("locked", !canOpen(n));
+      var rn = item.querySelector(".rn");
+      if (rn) rn.innerHTML = stepDone(n) ? "<span>" + n + "</span>" : String(n);
+      item.setAttribute("aria-current", n === currentStep ? "step" : "false");
+      item.setAttribute("tabindex", canOpen(n) ? "0" : "-1");
+      item.setAttribute("role", "button");
+      item.setAttribute("aria-label", "STEP " + n + (stepDone(n) ? "、できました" : canOpen(n) ? "" : "、まだ開いていません"));
+    });
+    var now = document.getElementById("railNow");
+    if (now) now.textContent = "STEP " + currentStep + " / 4" + (stepDone(currentStep) ? " · できました" : "");
+  }
+
+  /* ---------------------------------------------------------------
+     ステップの表示
+     --------------------------------------------------------------- */
+  function showStep(n, opts) {
+    opts = opts || {};
+    if (!canOpen(n)) {
+      n = nextStep();
+      if (!canOpen(n)) n = 1;
+    }
+    currentStep = n;
+    state.step = n;
+    save();
+
+    var panels = document.querySelectorAll(".panel[data-panel]");
+    Array.prototype.forEach.call(panels, function (p) {
+      p.hidden = Number(p.getAttribute("data-panel")) !== n;
     });
 
-    var bar = document.getElementById("wbBar");
-    if (bar) {
-      bar.setAttribute("aria-valuenow", String(n));
-      var fill = bar.querySelector("span");
-      if (fill) fill.style.width = (n / 3 * 100) + "%";
-    }
-    var cnt = document.getElementById("doneCount");
-    if (cnt) cnt.textContent = String(n);
+    renderRail();
+    updateStep4();
 
-    var chip = document.getElementById("progressChip");
-    var chipText = document.getElementById("chipText");
-    if (chipText) chipText.textContent = "今日 " + n + " / 3";
-    if (chip) chip.classList.toggle("is-done", n === 3);
-
-    var status = document.getElementById("wbStatus");
-    if (status) {
-      status.textContent = n === 0 ? "まだ、これから" : n === 3 ? "ぜんぶ、できました" : n + " / 3、できました";
-      status.style.color = n === 3 ? "#3F7D5B" : "";
-      status.style.borderColor = n === 3 ? "#CDE6D8" : "";
+    if (n === 4) {
+      var done = stepDone(1) && stepDone(2) && stepDone(3);
+      if (done && !state.completedAt) finishEpisode();
+      else if (done) renderCompletedStatic();
     }
 
-    var doneCard = document.getElementById("doneCard");
-    var when = document.getElementById("doneWhen");
-    if (doneCard) {
-      doneCard.classList.toggle("show", n === 3);
-      if (n === 3) {
-        if (!state.completedAt) {
-          state.completedAt = todayJa();
-          save(true);
-        }
-        if (when) {
-          when.textContent = state.completedAt
-            ? state.completedAt + "、三つとも終わりました。窓辺のミミに、見せてあげてください。"
-            : "三つとも終わりました。窓辺のミミに、見せてあげてください。";
-        }
+    if (!opts.silent) {
+      var target = document.querySelector('.panel[data-panel="' + n + '"]');
+      if (target) {
+        var rail = document.querySelector(".rail");
+        var offset = (rail ? rail.offsetHeight : 60) + 74;
+        var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
     }
-
-    var gaugeNote = document.getElementById("gaugeNote");
-    if (gaugeNote) {
-      gaugeNote.textContent = n === 3
-        ? "第1話、できました。ミミは一歳です。おつぎは第2話。"
-        : "いまは、第1話。ミミは一歳です。";
-    }
-    var dot1 = document.querySelector('.step-dot[data-no="1"]');
-    if (dot1) dot1.classList.toggle("is-done", n === 3);
   }
 
-  /* ---------------- 入力の結線 ---------------- */
-  function wireWorkbook() {
-    TASKS.forEach(function (t) {
-      var box = document.getElementById(t.check);
+  /* ---------------------------------------------------------------
+     STEP 1：クイズ
+     --------------------------------------------------------------- */
+  var QUIZ_TEXT = {
+    a: {
+      ok: true,
+      html: "<b>せいかい！</b>①の写真です。正面から撮られていて、目が開いていて、口は閉じている。ピントも、はっきりしています。四つの条件が、そろいました。" +
+        '<span class="checks"><span>正面</span><span>目が開いている</span><span>口が閉じている</span><span>はっきり</span></span>'
+    },
+    b: {
+      ok: false,
+      html: "<b>おしい。</b>②は、ピントが<u>ぼやけています</u>。スタンプにすると、輪郭がにじんで、目も口も読めません。"
+    },
+    c: {
+      ok: false,
+      html: "<b>おしい。</b>③は、<u>目が閉じています</u>。眠っている顔は、やさしいけれど、スタンプの言葉が決まりません。"
+    },
+    d: {
+      ok: false,
+      html: "<b>おしい。</b>④は、<u>正面ではありません</u>。顔が半分隠れていて、目も見えません。"
+    }
+  };
+
+  function renderQuiz() {
+    var cards = document.querySelectorAll(".qcard");
+    var fb = document.getElementById("quizFeedback");
+    var next = document.querySelector('.panel[data-panel="1"] .next');
+    var wrongs = [];
+
+    Array.prototype.forEach.call(cards, function (card) {
+      var pick = card.getAttribute("data-pick");
+      card.classList.remove("correct", "wrong", "dim");
+      card.setAttribute("aria-pressed", "false");
+      if (state.quiz === pick) {
+        card.classList.add("correct");
+        card.setAttribute("aria-pressed", "true");
+      } else if (state.quiz === "a" && pick !== "a") {
+        card.classList.add("dim");
+      }
+    });
+
+    if (state.quiz === "a") {
+      if (fb) { fb.className = "feedback ok"; fb.innerHTML = QUIZ_TEXT.a.html; }
+      if (next) next.disabled = false;
+    } else {
+      if (fb) { fb.className = "feedback"; fb.innerHTML = ""; }
+      if (next) next.disabled = true;
+    }
+  }
+
+  function pickQuiz(pick, card) {
+    if (state.quiz === "a") return;
+    if (pick === "a") {
+      state.quiz = "a";
+      state.quizTries += 1;
+      save(true);
+      var fb = document.getElementById("quizFeedback");
+      if (fb) { fb.className = "feedback ok"; fb.innerHTML = QUIZ_TEXT.a.html; }
+      card.classList.add("correct");
+      card.setAttribute("aria-pressed", "true");
+      Array.prototype.forEach.call(document.querySelectorAll(".qcard"), function (c) {
+        if (c !== card) c.classList.add("dim");
+      });
+      var next = document.querySelector('.panel[data-panel="1"] .next');
+      if (next) next.disabled = false;
+      toast("いい一枚を、えらびました。");
+      updateHeader();
+      updateStartLabel();
+    } else {
+      state.quizTries += 1;
+      save();
+      card.classList.add("wrong");
+      var box = document.getElementById("quizFeedback");
       if (box) {
-        box.addEventListener("change", function () {
-          state.checks[t.key] = box.checked;
-          if (!box.checked && state.completedAt && doneCount() < 3) state.completedAt = null;
-          if (box.checked && doneCount() === 3) {
-            toast("ミミが、一歳になりました。");
-          }
-          save();
-          updateUI();
-        });
+        box.className = "feedback no";
+        box.innerHTML = QUIZ_TEXT[pick].html + "<br><span class=\"hintline\">もう一度、四つの条件を見ながら、えらんでみてください。</span>";
       }
-      var memo = document.getElementById(t.memo);
-      if (memo) {
-        memo.value = state.memos[t.key] || "";
-        memo.addEventListener("input", function () {
-          state.memos[t.key] = memo.value.slice(0, 2000);
-          save();
-        });
-      }
-    });
-
-    var fill = document.getElementById("fillExample");
-    if (fill) {
-      fill.addEventListener("click", function () {
-        var ta = document.getElementById("memo-aloha");
-        if (!ta) return;
-        ta.value = "ミミのこの写真を参考に、文字なしの透過PNGで、幅370、高さ320のスタンプを一枚だけ試しに作ってください。まず手順を教えてください。";
-        state.memos.aloha = ta.value;
-        save();
-        ta.focus();
-        setSaveState("例を入れました。自分の言葉に直せます。", false);
-        clearTimeout(savedTimer);
-        savedTimer = setTimeout(function () { setSaveState("", false); }, 3200);
-      });
-    }
-
-    var exportBtn = document.getElementById("exportBtn");
-    if (exportBtn) exportBtn.addEventListener("click", doExport);
-
-    var importBtn = document.getElementById("importBtn");
-    var importFile = document.getElementById("importFile");
-    if (importBtn && importFile) {
-      importBtn.addEventListener("click", function () { importFile.click(); });
-      importFile.addEventListener("change", doImport);
-    }
-
-    var resetBtn = document.getElementById("resetBtn");
-    if (resetBtn) {
-      var armed = false, armTimer = null;
-      resetBtn.addEventListener("click", function () {
-        if (!armed) {
-          armed = true;
-          resetBtn.textContent = "もう一度押すと、消えます";
-          armTimer = setTimeout(function () {
-            armed = false;
-            resetBtn.textContent = "メモを消す";
-          }, 4000);
-          return;
-        }
-        clearTimeout(armTimer);
-        armed = false;
-        resetBtn.textContent = "メモを消す";
-        state = clone(DEFAULT);
-        try { localStorage.removeItem(KEY); } catch (e) {}
-        TASKS.forEach(function (t) {
-          var memo = document.getElementById(t.memo);
-          if (memo) memo.value = "";
-        });
-        updateUI();
-        toast("メモを消しました。");
-      });
+      setTimeout(function () { card.classList.remove("wrong"); }, 900);
     }
   }
 
-  /* ---------------- 書き出し／読みこむ ---------------- */
+  /* ---------------------------------------------------------------
+     STEP 2：フォルダ名
+     --------------------------------------------------------------- */
+  function validateFolder(v) {
+    var s = (v || "").trim();
+    if (!s) return { ok: false, msg: "まず、日付から。「きょうの日付」を押すと、入ります。" };
+    if (!/^\d{8}/.test(s)) return { ok: false, msg: "さいしょは、8けたの日付です。例：20261210_MiMi_Stickers" };
+    if (!/_?MiMi/.test(s)) return { ok: false, msg: "日付のあとに、「_MiMi」をつづけます。だれの写真か、名前で分かるように。" };
+    if (!/Stickers/.test(s)) return { ok: false, msg: "さいごは「_Stickers」。何のための写真か、名前で分かるように。" };
+    return { ok: true, msg: "いいですね。日付から始まると、あとで並べたときに、新しい順になります。フォルダ名、できました。" };
+  }
+
+  function renderFolder() {
+    var input = document.getElementById("folderInput");
+    if (input) input.value = state.folder || "";
+    var fb = document.getElementById("folderFeedback");
+    var next = document.querySelector('.panel[data-panel="2"] .next');
+    if (state.folderOk) {
+      if (fb) { fb.className = "feedback ok"; fb.innerHTML = "<b>できました。</b>日付から始まるフォルダ名です。この名前を、端末のフォルダに使ってください。"; }
+      if (next) next.disabled = false;
+    } else {
+      if (fb) { fb.className = "feedback"; fb.innerHTML = ""; }
+      if (next) next.disabled = true;
+    }
+    var demo = document.getElementById("demoDate");
+    if (demo) demo.textContent = today8();
+  }
+
+  function checkFolder() {
+    var input = document.getElementById("folderInput");
+    var v = input ? input.value : "";
+    var r = validateFolder(v);
+    var fb = document.getElementById("folderFeedback");
+    var next = document.querySelector('.panel[data-panel="2"] .next');
+    state.folder = v.trim().slice(0, 120);
+    if (r.ok) {
+      state.folderOk = true;
+      if (fb) { fb.className = "feedback ok"; fb.innerHTML = "<b>できました。</b>日付から始まるフォルダ名です。この名前を、端末のフォルダに使ってください。"; }
+      if (next) next.disabled = false;
+      toast("フォルダ名、できました。");
+    } else {
+      // いったん「できた」になっていても、名前を書きかえて合わなくなったら戻す
+      state.folderOk = false;
+      if (fb) { fb.className = "feedback no"; fb.innerHTML = r.msg; }
+      if (next) next.disabled = true;
+    }
+    save(true);
+    updateHeader();
+    updateStartLabel();
+    renderRail();
+  }
+
+  /* ---------------------------------------------------------------
+     STEP 3：アロハ
+     --------------------------------------------------------------- */
+  function alohaReply(text) {
+    var head = text.length > 46 ? text.slice(0, 46) + "…" : text;
+    return "「" + head + "」——ちゃんと、届きました。<br>" +
+      "はじめまして、アロハです。うまく言おうとしなくて、だいじょうぶ。言葉は、あとから直せます。直せないのは、言わなかったことだけ。<br>" +
+      "写真が一枚あれば、きょうはもう、十分です。つぎの第2話では、16枚の表情を、ひとつずつ。いっしょに進みましょうね。";
+  }
+
+  function renderAloha() {
+    var input = document.getElementById("alohaInput");
+    var count = document.getElementById("charCount");
+    var send = document.getElementById("sendAloha");
+    var chat = document.getElementById("alohaChat");
+    var bubble = document.getElementById("alohaBubble");
+    var next = document.querySelector('.panel[data-panel="3"] .next');
+
+    if (input) input.value = state.aloha || "";
+    if (count) count.textContent = String((state.aloha || "").length);
+    if (send) send.disabled = !(state.aloha || "").trim();
+
+    if (state.alohaDone) {
+      if (chat) chat.hidden = false;
+      if (bubble) { bubble.classList.remove("typing"); bubble.innerHTML = alohaReply(state.aloha || ""); }
+      if (next) next.disabled = false;
+    } else {
+      if (chat) chat.hidden = true;
+      if (next) next.disabled = true;
+    }
+  }
+
+  function sendAloha() {
+    var input = document.getElementById("alohaInput");
+    if (!input) return;
+    var text = input.value.trim();
+    if (!text) {
+      input.focus();
+      toast("ひとことを、書いてから送ってください。");
+      return;
+    }
+    state.aloha = text.slice(0, 300);
+    state.alohaDone = true;
+    save(true);
+
+    var chat = document.getElementById("alohaChat");
+    var bubble = document.getElementById("alohaBubble");
+    var send = document.getElementById("sendAloha");
+    if (chat) chat.hidden = false;
+    if (bubble) {
+      bubble.innerHTML = "";
+      bubble.classList.add("typing");
+    }
+    if (send) send.disabled = true;
+
+    clearTimeout(typeTimer);
+    typeTimer = setTimeout(function () {
+      if (!bubble) return;
+      bubble.classList.remove("typing");
+      bubble.innerHTML = alohaReply(state.aloha);
+      var next = document.querySelector('.panel[data-panel="3"] .next');
+      if (next) next.disabled = false;
+      updateHeader();
+      updateStartLabel();
+      renderRail();
+      toast("アロハが、うなずきました。");
+    }, 1100);
+  }
+
+  /* ---------------------------------------------------------------
+     STEP 4：クリア・成長・シール
+     --------------------------------------------------------------- */
+  function updateStep4() {
+    var locked = document.getElementById("step4Locked");
+    var done = document.getElementById("step4Done");
+    var all = stepDone(1) && stepDone(2) && stepDone(3);
+    var list = document.getElementById("lockList");
+
+    if (list) {
+      list.innerHTML = "";
+      [1, 2, 3].forEach(function (n) {
+        var li = document.createElement("li");
+        var label = n === 1 ? "写真を、えらぶ" : n === 2 ? "フォルダ名を、つくる" : "アロハに、ひとことを送る";
+        var ok = stepDone(n);
+        li.className = ok ? "done" : "";
+        li.innerHTML = '<span class="' + (ok ? "done" : "") + '">' + (ok ? "✓" : "○") + "</span>" +
+          "<span>" + label + "</span>" +
+          '<span class="st">' + (ok ? "できました" : "まだ") + "</span>";
+        list.appendChild(li);
+      });
+    }
+
+    if (locked) locked.hidden = all;
+    if (done) done.hidden = !all;
+  }
+
+  function finishEpisode() {
+    state.completedAt = new Date().toISOString();
+    if (state.stickers.indexOf(1) === -1) state.stickers.push(1);
+    save(true);
+    updateHeader();
+    renderRail();
+    updateStep4();
+    updateStickerBook(true);
+    updateStartLabel();
+    renderEpisodes();
+
+    // ミミの成長：0歳 → 1歳
+    var chip = document.getElementById("ageChip");
+    if (chip) {
+      chip.classList.add("grow");
+      var v = document.getElementById("ageVal");
+      if (v) {
+        v.textContent = "0歳";
+        setTimeout(function () { v.textContent = "1歳"; }, 700);
+      }
+      setTimeout(function () { chip.classList.remove("grow"); }, 2200);
+    }
+
+    // シールが、はられる
+    var img = document.querySelector(".reward-img");
+    if (img) {
+      img.classList.remove("pop");
+      void img.offsetWidth;
+      img.classList.add("pop");
+    }
+    var btn = document.getElementById("bookOpen");
+    if (btn) {
+      btn.classList.remove("has-new");
+      void btn.offsetWidth;
+      btn.classList.add("has-new");
+    }
+    confetti(document.querySelector('.panel[data-panel="4"]'));
+    toast("第1話、クリア！ ミミが1歳になりました。");
+  }
+
+  function renderCompletedStatic() {
+    updateStep4();
+    var v = document.getElementById("ageVal");
+    if (v) v.textContent = "1歳";
+  }
+
+  function confetti(host) {
+    if (!host) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div");
+    box.className = "confetti";
+    box.setAttribute("aria-hidden", "true");
+    var colors = ["#EFA3B8", "#F6C9D5", "#E9C07A", "#BFDCCB", "#F2D6C4"];
+    for (var i = 0; i < 18; i++) {
+      var s = document.createElement("i");
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.7) + "s";
+      s.style.animationDuration = (2 + Math.random() * 1.4) + "s";
+      s.style.width = s.style.height = (5 + Math.random() * 7) + "px";
+      box.appendChild(s);
+    }
+    host.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4200);
+  }
+
+  /* ---------------------------------------------------------------
+     シール帳
+     --------------------------------------------------------------- */
+  function updateStickerBook(isNew) {
+    var grid = document.getElementById("bookGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (var n = 1; n <= BOOK_TOTAL; n++) {
+      var earned = state.stickers.indexOf(n) !== -1;
+      var slot = document.createElement("div");
+      slot.className = "slot " + (earned ? "earned" : "locked");
+      if (isNew && n === 1 && earned) slot.classList.add("new");
+      var img = document.createElement("img");
+      img.src = earned ? "img/reward-" + String(n).padStart(2, "0") + ".png" : "img/s" + String(n).padStart(2, "0") + ".png";
+      img.alt = earned ? "第" + n + "話のシール" : "第" + n + "話のシール。まだ、もらっていません。";
+      img.width = 370; img.height = 320;
+      img.addEventListener("error", function () { /* 画像がなくても、枠は残す */ });
+      slot.appendChild(img);
+      var no = document.createElement("span");
+      no.className = "no";
+      no.textContent = "No." + String(n).padStart(2, "0");
+      slot.appendChild(no);
+      grid.appendChild(slot);
+    }
+    var note = document.getElementById("bookNote");
+    if (note) {
+      note.textContent = state.stickers.length
+        ? "シール " + state.stickers.length + " / " + BOOK_TOTAL + " 枚。シールは、この端末に保存されます。"
+        : "レッスンを終えると、シールが一枚増えます。シールは、この端末に保存されます。";
+    }
+    updateHeader();
+  }
+
+  function openBook() {
+    var modal = document.getElementById("bookModal");
+    if (!modal) return;
+    lastFocus = document.activeElement;
+    updateStickerBook(false);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var close = document.getElementById("bookClose");
+    if (close) close.focus();
+    var btn = document.getElementById("bookOpen");
+    if (btn) btn.classList.remove("has-new");
+  }
+
+  function closeBook() {
+    var modal = document.getElementById("bookModal");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------------------------------------------------------------
+     ルーティング（ホーム／レッスン）
+     -------------------------------------------------_______________ */
+  function parseHash() {
+    var h = location.hash.replace(/^#/, "");
+    var m = h.match(/^lesson(?:\/([1-4]))?$/);
+    if (m) return { view: "lesson", step: m[1] ? Number(m[1]) : null };
+    return { view: "home" };
+  }
+
+  var lastView = null;
+
+  function applyRoute() {
+    var r = parseHash();
+    var home = document.getElementById("homeView");
+    var lesson = document.getElementById("lessonView");
+    if (r.view === "lesson") {
+      if (home) home.hidden = true;
+      if (lesson) lesson.hidden = false;
+      var target = r.step && canOpen(r.step) ? r.step : nextStep();
+      if (r.step && !canOpen(r.step)) {
+        target = nextStep();
+        try { history.replaceState(null, "", "#lesson/" + target); } catch (e) {}
+      }
+      showStep(target);
+    } else {
+      if (lesson) lesson.hidden = true;
+      if (home) home.hidden = false;
+      if (lastView === "lesson") window.scrollTo({ top: 0, behavior: "auto" });
+      updateStartLabel();
+      renderEpisodes();
+    }
+    lastView = r.view;
+  }
+
+  function goLesson(n) {
+    var h = "#lesson/" + n;
+    if (location.hash === h) showStep(n);
+    else location.hash = h.replace(/^#/, "");
+  }
+
+  /* ---------------------------------------------------------------
+     書き出し／読みこむ
+     --------------------------------------------------------------- */
+  function isoDay() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
   function doExport() {
     var payload = {
       app: "mimi-jp-study",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       data: state
     };
@@ -265,19 +719,21 @@
       try {
         var parsed = JSON.parse(String(reader.result));
         var raw = parsed && parsed.data ? parsed.data : parsed;
-        if (!raw || typeof raw !== "object" || (!raw.checks && !raw.memos)) {
-          throw new Error("shape");
-        }
+        if (!raw || typeof raw !== "object") throw new Error("shape");
         state = normalize(raw);
-        TASKS.forEach(function (t) {
-          var memo = document.getElementById(t.memo);
-          if (memo) memo.value = state.memos[t.key] || "";
-        });
         save(true);
-        updateUI();
+        renderEpisodes();
+        updateHeader();
+        updateStartLabel();
+        renderQuiz();
+        renderFolder();
+        renderAloha();
+        updateStep4();
+        updateStickerBook(false);
+        if (location.hash.indexOf("#lesson") === 0) showStep(canOpen(state.step) ? state.step : nextStep(), { silent: true });
         toast("読みこみました。続きから、どうぞ。");
       } catch (e) {
-        toast("このファイルは読みこめませんでした。このノートの「書き出した」ファイルをえらんでください。");
+        toast("このファイルは読みこめませんでした。このレッスンの「書き出した」ファイルをえらんでください。");
       } finally {
         ev.target.value = "";
       }
@@ -286,158 +742,51 @@
     reader.readAsText(file, "utf-8");
   }
 
-  /* ---------------- 10話の一覧と歩み ---------------- */
-  function renderGauge() {
-    var host = document.getElementById("gaugeSteps");
-    if (!host || !window.MIMI_EPISODES) return;
-    host.innerHTML = "";
-    window.MIMI_EPISODES.forEach(function (ep) {
-      var a = document.createElement("a");
-      a.className = "step-dot";
-      a.href = "#ep-" + ep.no;
-      a.setAttribute("role", "listitem");
-      a.dataset.no = String(ep.no);
-      if (ep.no === 1) a.setAttribute("aria-current", "true");
-      a.setAttribute("aria-label", "第" + ep.no + "話 " + ep.title + "（ミミ" + ep.age + "歳）");
-      var b = document.createElement("span");
-      b.className = "b";
-      b.textContent = String(ep.no);
-      var lbl = document.createElement("span");
-      lbl.className = "lbl";
-      lbl.textContent = ep.age + "歳";
-      a.appendChild(b);
-      a.appendChild(lbl);
-      if (ep.no === 1) {
-        a.addEventListener("click", function () { /* 既定のスクロールに任せる */ });
-      }
-      host.appendChild(a);
-    });
+  /* ---------------------------------------------------------------
+     リセット（二度押し）
+     --------------------------------------------------------------- */
+  var resetArmed = false, resetTimer = null;
+
+  function resetAll() {
+    var btn = document.getElementById("resetBtn");
+    if (!resetArmed) {
+      resetArmed = true;
+      if (btn) btn.textContent = "もう一度押すと、ぜんぶ消えます";
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        if (btn) btn.textContent = "きろくを、はじめから";
+      }, 4200);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    if (btn) btn.textContent = "きろくを、はじめから";
+    state = clone(DEFAULT);
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    currentStep = 1;
+    closeBook();
+    renderEpisodes();
+    updateHeader();
+    updateStartLabel();
+    renderQuiz();
+    renderFolder();
+    renderAloha();
+    updateStep4();
+    updateStickerBook(false);
+    var bubble = document.getElementById("alohaBubble");
+    if (bubble) bubble.innerHTML = "";
+    var chat = document.getElementById("alohaChat");
+    if (chat) chat.hidden = true;
+    if (location.hash.indexOf("#lesson") === 0) {
+      location.hash = "lesson/1";
+      showStep(1, { silent: true });
+    }
+    toast("きろくを、はじめから、まっさらにしました。");
   }
 
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-
-  function renderRoadmap() {
-    var host = document.getElementById("roadmapList");
-    if (!host || !window.MIMI_EPISODES) return;
-    var noscript = host.querySelector("noscript");
-    host.innerHTML = "";
-    if (noscript) host.appendChild(noscript);
-
-    window.MIMI_EPISODES.forEach(function (ep) {
-      var d = document.createElement("details");
-      d.className = "ep" + (ep.open ? " today" : "");
-      d.id = "ep-" + ep.no;
-      if (ep.no === 1) d.open = true;
-
-      /* summary */
-      var s = document.createElement("summary");
-      var no = el("span", "ep-no");
-      no.appendChild(el("i", null, "第"));
-      var b = el("b", null, String(ep.no));
-      no.appendChild(b);
-      no.appendChild(el("i", null, "話"));
-      s.appendChild(no);
-
-      var head = el("span", "ep-head-t");
-      head.appendChild(el("span", "t", ep.title));
-      var sub = el("span", "s");
-      var age = el("span", "ep-age", "ミミ " + ep.age + "歳");
-      sub.appendChild(age);
-      sub.appendChild(el("span", null, "目安 " + ep.time));
-      if (ep.no === 1) sub.appendChild(el("span", null, "いま、ここ"));
-      head.appendChild(sub);
-      s.appendChild(head);
-
-      var pv = el("span", "ep-today");
-      pv.appendChild(el("b", null, "今日："));
-      pv.appendChild(document.createTextNode(ep.today));
-      s.appendChild(pv);
-
-      var chev = el("span", "chev", "");
-      chev.setAttribute("aria-hidden", "true");
-      chev.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-      s.appendChild(chev);
-      d.appendChild(s);
-
-      /* body */
-      var body = el("div", "ep-body");
-      body.appendChild(el("p", "ep-scene", ep.scene));
-
-      var tb = el("div", "today-box");
-      tb.appendChild(el("div", "lbl", "今日のひとつ"));
-      tb.appendChild(el("div", "v", ep.today));
-      body.appendChild(tb);
-
-      var ul = el("ul", "missions");
-      ep.missions.forEach(function (m) {
-        var li = document.createElement("li");
-        var tick = el("span", "tick", "");
-        tick.setAttribute("aria-hidden", "true");
-        li.appendChild(tick);
-        li.appendChild(el("span", null, m));
-        ul.appendChild(li);
-      });
-      body.appendChild(ul);
-
-      var say = el("div", "mimi-say");
-      var img = document.createElement("img");
-      img.src = "img/s" + String(ep.age).padStart(2, "0") + ".png";
-      img.alt = "";
-      img.setAttribute("aria-hidden", "true");
-      img.loading = "lazy";
-      img.width = 56; img.height = 56;
-      say.appendChild(img);
-      var sy = el("div");
-      sy.appendChild(el("div", "who", "ミミ・" + ep.age + "歳"));
-      sy.appendChild(el("p", null, ep.mimi));
-      say.appendChild(sy);
-      body.appendChild(say);
-
-      var foot = el("div", "ep-foot");
-      foot.appendChild(el("span", "ep-time", "目安 " + ep.time + " · お金は0円"));
-      if (ep.no === 1) {
-        var a = el("a", "btn btn-primary btn-small", "今日の一歩をひらく");
-        a.href = "#today";
-        foot.appendChild(a);
-      } else if (ep.link) {
-        var l = el("a", "btn btn-ghost btn-small", "第" + ep.no + "話をひらく");
-        l.href = ep.link;
-        foot.appendChild(l);
-      } else {
-        foot.appendChild(el("span", "status-soon", "第" + ep.no + "話は、公開までもう少し"));
-      }
-      body.appendChild(foot);
-
-      if (ep.stumble) {
-        var st = el("p", "stumble");
-        st.appendChild(el("b", null, "つまずいたら："));
-        st.appendChild(document.createTextNode(ep.stumble));
-        body.appendChild(st);
-      }
-
-      d.appendChild(body);
-      if (noscript) host.insertBefore(d, noscript);
-      else host.appendChild(d);
-    });
-
-    /* 少しだけ、一度に一つ開くようにする */
-    var all = host.querySelectorAll("details.ep");
-    Array.prototype.forEach.call(all, function (det) {
-      det.addEventListener("toggle", function () {
-        if (!det.open) return;
-        Array.prototype.forEach.call(all, function (other) {
-          if (other !== det && other.open && other.id !== "ep-1") other.open = false;
-        });
-      });
-    });
-  }
-
-  /* ---------------- 小さな知らせ ---------------- */
+  /* ---------------------------------------------------------------
+     知らせ
+     --------------------------------------------------------------- */
   var toastTimer = null;
   function toast(msg) {
     var t = document.getElementById("toast");
@@ -448,26 +797,157 @@
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
   }
 
-  /* ---------------- あらわれる演出 ---------------- */
-  function reveal() {
-    var items = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window) ||
-        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-      Array.prototype.forEach.call(items, function (i) { i.classList.add("in"); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
+  /* ---------------------------------------------------------------
+     結線
+     --------------------------------------------------------------- */
+  function wire() {
+    // クイズ
+    Array.prototype.forEach.call(document.querySelectorAll(".qcard"), function (card) {
+      card.addEventListener("click", function () { pickQuiz(card.getAttribute("data-pick"), card); });
+    });
+
+    // フォルダ
+    var folderInput = document.getElementById("folderInput");
+    if (folderInput) {
+      folderInput.addEventListener("input", function () {
+        state.folder = folderInput.value.slice(0, 120);
+        if (state.folderOk) {
+          var r = validateFolder(folderInput.value);
+          if (!r.ok) {
+            state.folderOk = false;
+            var fb = document.getElementById("folderFeedback");
+            if (fb) { fb.className = "feedback"; fb.innerHTML = ""; }
+            var next = document.querySelector('.panel[data-panel="2"] .next');
+            if (next) next.disabled = true;
+            renderRail();
+          }
         }
+        save();
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    Array.prototype.forEach.call(items, function (i) { io.observe(i); });
+      folderInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); checkFolder(); }
+      });
+    }
+    var checkBtn = document.getElementById("checkFolder");
+    if (checkBtn) checkBtn.addEventListener("click", checkFolder);
+
+    Array.prototype.forEach.call(document.querySelectorAll("#folderChips .chip"), function (chip) {
+      chip.addEventListener("click", function () {
+        var input = document.getElementById("folderInput");
+        if (!input) return;
+        var part = chip.getAttribute("data-part");
+        var m = input.value.trim().match(/^(\d{8})/);
+        var date = m ? m[1] : today8();
+        if (part === "date") input.value = date;
+        else if (part === "MiMi") input.value = date + "_MiMi";
+        else input.value = date + "_MiMi_Stickers";
+        input.focus();
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        input.dispatchEvent(new Event("input"));
+      });
+    });
+
+    // アロハ
+    var alohaInput = document.getElementById("alohaInput");
+    if (alohaInput) {
+      alohaInput.addEventListener("input", function () {
+        state.aloha = alohaInput.value.slice(0, 300);
+        var c = document.getElementById("charCount");
+        if (c) c.textContent = String(alohaInput.value.length);
+        var send = document.getElementById("sendAloha");
+        if (send) send.disabled = !alohaInput.value.trim();
+        save();
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#examples .ex"), function (ex) {
+      ex.addEventListener("click", function () {
+        var input = document.getElementById("alohaInput");
+        if (!input) return;
+        input.value = ex.getAttribute("data-text");
+        input.dispatchEvent(new Event("input"));
+        input.focus();
+      });
+    });
+    var sendBtn = document.getElementById("sendAloha");
+    if (sendBtn) sendBtn.addEventListener("click", sendAloha);
+
+    // ステップ移動
+    Array.prototype.forEach.call(document.querySelectorAll("[data-next]"), function (b) {
+      b.addEventListener("click", function () {
+        var n = Number(b.getAttribute("data-next"));
+        if (n === 4) {
+          var all = stepDone(1) && stepDone(2) && stepDone(3);
+          if (!all) return;
+        }
+        goLesson(n);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prev]"), function (b) {
+      b.addEventListener("click", function () {
+        goLesson(Number(b.getAttribute("data-prev")));
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".rail-item"), function (item) {
+      var n = Number(item.getAttribute("data-step"));
+      function go() {
+        if (!canOpen(n)) {
+          toast("STEP " + nextStep() + " を、さきに。");
+          return;
+        }
+        goLesson(n);
+      }
+      item.addEventListener("click", go);
+      item.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      });
+    });
+
+    var review = document.getElementById("reviewSteps");
+    if (review) review.addEventListener("click", function () { goLesson(1); });
+
+    // シール帳
+    ["bookOpen", "bookOpen2", "openBook3"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", openBook);
+    });
+    var close = document.getElementById("bookClose");
+    if (close) close.addEventListener("click", closeBook);
+    var modal = document.getElementById("bookModal");
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target && e.target.getAttribute("data-close")) closeBook();
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal && !modal.hidden) closeBook();
+    });
+
+    // 書き出し・読みこみ・リセット
+    var ex = document.getElementById("exportBtn");
+    if (ex) ex.addEventListener("click", doExport);
+    var im = document.getElementById("importBtn");
+    var file = document.getElementById("importFile");
+    if (im && file) {
+      im.addEventListener("click", function () { file.click(); });
+      file.addEventListener("change", doImport);
+    }
+    var reset = document.getElementById("resetBtn");
+    if (reset) reset.addEventListener("click", resetAll);
+
+    window.addEventListener("hashchange", applyRoute);
+
+    // ほかのタブで保存が変わったとき
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY) return;
+      state = load();
+      renderEpisodes(); updateHeader(); updateStartLabel();
+      renderQuiz(); renderFolder(); renderAloha(); updateStep4(); updateStickerBook(false);
+    });
   }
 
-  /* ---------------- オフライン用 ---------------- */
+  /* ---------------------------------------------------------------
+     オフライン用
+     --------------------------------------------------------------- */
   function registerSW() {
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
@@ -476,14 +956,20 @@
     });
   }
 
-  /* ---------------- 起動 ---------------- */
+  /* ---------------------------------------------------------------
+     起動
+     --------------------------------------------------------------- */
   function init() {
-    wireWorkbook();
-    updateUI();
-    renderGauge();
-    renderRoadmap();
-    updateUI();
-    reveal();
+    wire();
+    renderEpisodes();
+    updateHeader();
+    updateStartLabel();
+    renderQuiz();
+    renderFolder();
+    renderAloha();
+    updateStep4();
+    updateStickerBook(false);
+    applyRoute();
     registerSW();
   }
 

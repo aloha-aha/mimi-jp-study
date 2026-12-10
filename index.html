@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#FFF9FB">
-<title>ミミと過ごす 優雅な毎日 ― はじめての10ステップ｜ミミがそっと支えてくれる、やさしいAIの小さな一歩</title>
-<meta name="description" content="ミミと過ごす 優雅な毎日 ― はじめての10ステップ。ミミがそっと支えてくれる、やさしいAIの小さな一歩。絵はいりません。写真は一枚。お金は0円。今日はひとつだけ、自分の手で。第1話の学習ノートを無料でどうぞ。登録も、メールも、いりません。">
+<meta name="theme-color" content="#FFF9F6">
+<title>ミミと過ごす 優雅な毎日 ― はじめての10ステップ｜第1話のレッスン</title>
+<meta name="description" content="ミミと過ごす 優雅な毎日 ― はじめての10ステップ。写真は一枚、お金は0円。4つの小さなステップで、第1話をクリア。終わるたびに、ミミが一歳ずつ育ち、シールが一枚増えます。登録も、メールも、いりません。">
 <meta name="author" content="ジサン（JiSan）">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://aloha-aha.github.io/mimi-jp-study/">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="ミミと過ごす 優雅な毎日 ― はじめての10ステップ">
 <meta property="og:title" content="ミミと過ごす 優雅な毎日 ― はじめての10ステップ">
-<meta property="og:description" content="ミミがそっと支えてくれる、やさしいAIの小さな一歩。一話ずつ、ひとつずつ。今日の一歩だけを。">
+<meta property="og:description" content="4つの小さなステップで、第1話をクリア。ミミが一歳ずつ育ち、シールが一枚増えます。">
 <meta property="og:url" content="https://aloha-aha.github.io/mimi-jp-study/">
 <meta property="og:image" content="https://aloha-aha.github.io/mimi-jp-study/img/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,137 +30,118 @@
 <body>
 <a class="skip" href="#main">本文へ、とばす</a>
 
-<header class="site-head">
-  <div class="wrap head-in">
-    <a class="brand" href="#top" aria-label="ページの先頭へ">
-      <img src="icon-192.png" alt="" width="40" height="40">
-      <span>
+<!-- ====================== 上の帯 ====================== -->
+<header class="appbar">
+  <div class="bar">
+    <a class="brand" href="#home" aria-label="ミミと過ごす 優雅な毎日 — 先頭へ">
+      <img src="icon-192.png" alt="" width="36" height="36">
+      <span class="brand-t">
         <b>ミミと過ごす 優雅な毎日</b>
-        <span>はじめての 10ステップ</span>
+        <i>はじめての10ステップ</i>
       </span>
     </a>
-    <nav class="head-nav" aria-label="ページ内の目次">
-      <a href="#howto">はじめに</a>
-      <a href="#roadmap">10ステップの歩み</a>
-      <a href="#today">今日の一歩</a>
-      <a href="#save">保存と持ち歩き</a>
-      <a href="#author">著者</a>
-    </nav>
-    <span class="progress-chip" id="progressChip" aria-live="polite">
-      <span class="dotmark" aria-hidden="true"></span><span id="chipText">今日 0 / 3</span>
-    </span>
+    <div class="bar-tools">
+      <span class="age" id="ageChip" aria-live="polite">
+        <span class="age-cap">いま</span><b id="ageVal">0歳</b>
+      </span>
+      <button type="button" class="bookbtn" id="bookOpen" aria-haspopup="dialog" aria-controls="bookModal">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M5 17h14"/><path d="M9 3v6l2-1.4L13 9V3"/></svg>
+        <span class="bookbtn-t">シール帳</span>
+        <span class="bookbtn-n" id="bookCount">0/10</span>
+      </button>
+    </div>
   </div>
+  <div class="bar-progress" aria-hidden="true"><span id="barFill"></span></div>
 </header>
 
 <main id="main">
-  <!-- ================= hero ================= -->
-  <section class="hero" id="top" aria-labelledby="heroTitle">
-    <div class="wrap hero-grid">
-      <div>
-        <div class="eyebrow">
-          <span class="pill">AI FOR ABSOLUTE BEGINNERS · BOOK 1</span>
-          <span class="pill plain">無料の学習ノート</span>
+
+  <!-- ====================== ホーム ====================== -->
+  <div id="homeView">
+
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="series">AI FOR ABSOLUTE BEGINNERS · BOOK 1</p>
+          <h1>
+            <span class="h1-a">ミミと過ごす 優雅な毎日</span>
+            <span class="h1-b">― はじめての10ステップ</span>
+          </h1>
+          <p class="sub">ミミが そっと 支えてくれる、やさしいAIの 小さな一歩。</p>
+          <p class="lead">
+            絵はいりません。写真は、一枚だけ。お金は<span class="em">0円</span>。<br>
+            シャム猫のミミと、AIの助手アロハと一緒に、スマホひとつで店を開くまでの十のステップ。<br>
+            このレッスンは、いつも<span class="em">「今日は、ひとつだけ」</span>。
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="#lesson" id="startBtn">
+              <span id="startLabel">第1話のレッスンを、はじめる</span>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12.5 5.5 19 12l-6.5 6.5"/></svg>
+            </a>
+            <button type="button" class="btn ghost" id="bookOpen2">シール帳を、見る</button>
+          </div>
+          <ul class="trust">
+            <li>1日5分から</li>
+            <li>登録も、メールも、いりません</li>
+            <li>お金は0円</li>
+          </ul>
         </div>
-        <h1 id="heroTitle">
-          <span class="line">ミミと過ごす 優雅な毎日</span>
-          <span class="line h1-2">― はじめての10ステップ</span>
-        </h1>
-        <p class="hero-sub"><span>ミミがそっと支えてくれる、<span class="nowrap">やさしいAIの小さな一歩</span></span></p>
-        <p class="hero-lead">
-          ミミが、そっと支えてくれるから、<br>わたしも、ひとりでできる。<br>
-          絵はいりません。写真は一枚。お金は<span class="em">0円</span>。<span class="nowrap">十五歳の</span>シャム猫ミミと、AIの助手アロハと一緒に、スマホひとつで店を開くまでの十のステップです。このノートは、いつも<span class="em">「今日、ひとつだけ」</span>。
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#today">第1話を、はじめる <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#roadmap">10ステップの歩みを見る</a>
+
+        <div class="hero-art">
+          <span class="tate" aria-hidden="true">一話ずつ、ひとつずつ</span>
+          <figure class="cover">
+            <img src="img/cover.jpg" alt="『ミミと過ごす 優雅な毎日 第1話　まず、猫の写真を一枚』の表紙。桜と富士山を背景に、着物を着たシャム猫のミミと、ピンクのアロハがスタンプの見本を持つ絵。" width="800" height="1280" fetchpriority="high">
+            <figcaption>第1話　まず、猫の写真を一枚</figcaption>
+          </figure>
+          <img class="float f1" src="img/mimi-01.png" alt="" aria-hidden="true">
+          <img class="float f2" src="img/mimi-15.png" alt="" aria-hidden="true">
         </div>
-        <ul class="trust">
-          <li><span class="mark">✓</span>登録も、メールも、いりません</li>
-          <li><span class="mark">✓</span>お金は0円</li>
-          <li><span class="mark">✓</span>むずかしい言葉は、五つだけ</li>
-        </ul>
       </div>
-      <div class="hero-media">
-        <span class="tate" aria-hidden="true">一話ずつ、ひとつずつ</span>
-        <div class="book">
-          <img src="img/cover.jpg" alt="『ミミと過ごす 優雅な毎日 第1話　まず、猫の写真を一枚』の表紙。桜と富士山を背景に、着物を着たシャム猫のミミと、ピンクのアロハがスタンプの見本を持つ絵。" width="800" height="1280" fetchpriority="high">
-        </div>
-        <div class="sticker-float" aria-hidden="true"><img src="img/mimi-01.png" alt=""></div>
-        <div class="sticker-float small" aria-hidden="true"><img src="img/mimi-15.png" alt=""></div>
+    </section>
+
+    <!-- レッスンの流れ -->
+    <section class="sec" id="flow" aria-labelledby="flowTitle">
+      <div class="wrap">
+        <header class="sec-h">
+          <p class="kicker">レッスンの流れ</p>
+          <h2 id="flowTitle">4つの、小さなステップ</h2>
+          <p>むずかしいことは、ありません。一つ終えたら、一つだけ。終わったところに、印がつきます。三日で全部ではなく、今日は一つで十分です。</p>
+        </header>
+        <ol class="flow">
+          <li>
+            <span class="fn" aria-hidden="true">1</span>
+            <h3>写真を、えらぶ</h3>
+            <p>4枚を見くらべて、スタンプ作りに向いた1枚を。正面・目が開いている・口が閉じている・はっきり。</p>
+          </li>
+          <li>
+            <span class="fn" aria-hidden="true">2</span>
+            <h3>フォルダに、しまう</h3>
+            <p>日付から始まる名前のフォルダを、自分の手で。この小さな片づけが、あとの回でいちばん効きます。</p>
+          </li>
+          <li>
+            <span class="fn" aria-hidden="true">3</span>
+            <h3>アロハに、ひとこと</h3>
+            <p>うまく言えなくても大丈夫。言葉は、あとから直せます。直せないのは、言わなかったことです。</p>
+          </li>
+          <li>
+            <span class="fn" aria-hidden="true">4</span>
+            <h3>クリアと、シール</h3>
+            <p>第1話クリア。ミミが1歳になり、シールが1枚。次回の予告と、ミミのお店も覗けます。</p>
+          </li>
+        </ol>
       </div>
-    </div>
-    <p class="wrap hero-cap">第1話「まず、猫の写真を一枚」— 今日の課題は、アルバムから一枚えらぶこと。</p>
-  </section>
+    </section>
 
-  <!-- ================= how to ================= -->
-  <section id="howto" aria-labelledby="howtoTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">はじめに</p>
-        <h2 id="howtoTitle">このノートの、つかい方
-          <span class="small">読むだけの本ではありません。今日やることを、ひとつに絞ったノートです。</span>
-        </h2>
-        <p>
-          画面の前に座ると、文字が多くて、体がすこし後ろに引いてしまうことがあります。
-          そんなときは、この三つだけ、思い出してください。
-        </p>
-      </div>
-
-      <div class="howto">
-        <article class="card reveal">
-          <span class="num" aria-hidden="true">一</span>
-          <h3>今日は、ひとつだけ</h3>
-          <p>三日で全部やろうとすると、たいてい二日目に止まります。一日に一つの画面、一つの形。それで十分です。終わらなくても、明日につづけられます。</p>
-        </article>
-        <article class="card reveal">
-          <span class="num" aria-hidden="true">二</span>
-          <h3>できたことに、印をつける</h3>
-          <p>終わったら、四角に印を。印とメモは、この端末に残ります。明日ひらいても、消えていません。終わった数が、そのまま今日の成果です。</p>
-        </article>
-        <article class="card reveal">
-          <span class="num" aria-hidden="true">三</span>
-          <h3>ミミが、一歳ずつ育ちます</h3>
-          <p>一話を終えるたび、ミミは一歳ずつ大きくなります。十話目のミミは、十歳。あなたの歩みが、そのままミミの年齢になります。声は、どの歳も「です・ます」で話します。</p>
-        </article>
-      </div>
-
-      <p class="fine reveal">
-        ※ 本のなかのミミは十五歳。このノートのミミは、あなたの歩みに合わせて一話ずつ育つ、物語のミミです。どちらのミミも、同じ窓辺にいます。
-      </p>
-
-      <p class="pull reveal">
-        「今日は、ひとつだけ。」
-        <small>— 第1話「まず、猫の写真を一枚」より</small>
-      </p>
-
-      <!-- gauge -->
-      <div class="gauge reveal" id="gauge" aria-labelledby="gaugeTitle">
-        <div class="gauge-top">
-          <h3 id="gaugeTitle">ミミの歩み</h3>
-          <span id="gaugeNote">いまは、第1話。ミミは一歳です。</span>
-        </div>
-        <div class="steps-line" id="gaugeSteps" role="list" aria-label="10話の歩み"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= roadmap ================= -->
-  <section id="roadmap" aria-labelledby="roadmapTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">10ステップの歩み</p>
-        <h2 id="roadmapTitle">10のステップで、店が開くまで
-          <span class="small">第1話だけが、いま開いています。第2話からは、公開されしだい、ここから開けます。</span>
-        </h2>
-        <p>
-          見出しを押すと、その話の「今日のひとつ」と、ミミのひとことが開きます。
-          一度に全部を読まなくて大丈夫です。気になるところだけ、どうぞ。
-        </p>
-      </div>
-      <div class="roadmap" id="roadmapList">
-        <noscript>
-          <p class="fine">この一覧は、JavaScriptで表示されます。第1話から第10話までの題は、次のとおりです。</p>
-          <ol class="fine">
+    <!-- 10話の歩み -->
+    <section class="sec alt" id="episodes" aria-labelledby="epTitle">
+      <div class="wrap">
+        <header class="sec-h">
+          <p class="kicker">10ステップの歩み</p>
+          <h2 id="epTitle">1話ごとに、ミミが1歳ずつ</h2>
+          <p>第1話だけが、いま開いています。終えるたびに、ミミは一歳ずつ大きくなり、シールが一枚ずつ増えます。十話目のミミは、十歳。あなたの歩みが、そのままミミの年齢になります。</p>
+        </header>
+        <ol class="eps" id="epList">
+          <noscript>
             <li>第1話　まず、猫の写真を一枚</li>
             <li>第2話　16枚を、ひと晩でそろえる</li>
             <li>第3話　登録の画面で、つまずく</li>
@@ -171,229 +152,353 @@
             <li>第8話　スタンプの隣に、小さなアプリ</li>
             <li>第9話　英語で出して、次に日本語</li>
             <li>第10話　10話を、1冊に束ねる</li>
-          </ol>
-        </noscript>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= today ================= -->
-  <section id="today" aria-labelledby="todayTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">今日の一歩</p>
-        <h2 id="todayTitle">第1話「まず、猫の写真を一枚」
-          <span class="small">窓辺の、いつもの場所。今日の分は、三つだけです。</span>
-        </h2>
-        <p>
-          三つのうち、一つだけでも終われば、今日は十分です。できたものから、印をつけてください。
-          書いたメモは、この端末に自動で残ります。
+          </noscript>
+        </ol>
+        <p class="cycle-note">
+          <span class="dot" aria-hidden="true"></span>
+          毎週1話ずつ公開 · 3話ごとに合本発行
         </p>
       </div>
+    </section>
 
-      <div class="workbook reveal" id="workbook">
-        <div class="wb-head">
-          <div class="ttl">
-            <span class="badge">第1話</span>
-            <div>
-              <h3>今日のメモ</h3>
-              <p class="sub">目安 30分 · お金は0円 · 途中でやめても、消えません</p>
+    <!-- 保存と持ち歩き -->
+    <section class="sec" id="save" aria-labelledby="saveTitle">
+      <div class="wrap">
+        <header class="sec-h">
+          <p class="kicker">保存と持ち歩き</p>
+          <h2 id="saveTitle">きろくは、あなたの手もとに</h2>
+          <p>アカウントも、パスワードも、いりません。外へ送る通信は、ありません。</p>
+        </header>
+        <div class="grid3">
+          <article class="card">
+            <span class="ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>
+            </span>
+            <h3>この端末に、残ります</h3>
+            <p>ステップの進みぐあい、フォルダ名、アロハへのひとこと、シールは、このブラウザのなかに保存されます。ページを閉じても、明日ひらいても、そのままです。</p>
+            <p class="fine">ブラウザの履歴やサイトデータを消すと、きろくも消えます。大事なところは、書き出しておくと安心です。</p>
+          </article>
+          <article class="card">
+            <span class="ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+            </span>
+            <h3>JSONで、持ち出せます</h3>
+            <p>「書き出す」で、きろくが一つのファイルになります。べつの端末や、新しいブラウザで「読みこむ」を押せば、そこから続けられます。</p>
+            <div class="mini-actions">
+              <button type="button" class="btn small ghost" id="exportBtn">書き出す</button>
+              <button type="button" class="btn small ghost" id="importBtn">読みこむ</button>
+              <input type="file" id="importFile" accept=".json,application/json" hidden>
             </div>
+            <p class="fine" id="saveState" aria-live="polite"></p>
+          </article>
+          <article class="card">
+            <span class="ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg>
+            </span>
+            <h3>ホーム画面に、置けます</h3>
+            <p>アプリのように、ホーム画面から開けます。電波のない場所でも、一度開いたあとは使えます。</p>
+            <ol class="steps-list">
+              <li><b>iPhone：</b>Safariの共有ボタン →「ホーム画面に追加」</li>
+              <li><b>Android：</b>Chromeの右上「⋮」→「ホーム画面に追加」</li>
+              <li>ホーム画面のミミを押すと、このレッスンが開きます</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 著者 -->
+    <section class="sec alt" id="author" aria-labelledby="authorTitle">
+      <div class="wrap">
+        <header class="sec-h">
+          <p class="kicker">著者</p>
+          <h2 id="authorTitle">ジサン（JiSan）</h2>
+          <p class="series-line">AI FOR ABSOLUTE BEGINNERS · BOOK 1</p>
+        </header>
+        <div class="author">
+          <div class="author-img"><img src="img/mimi-16.png" alt="万歳をするミミのイラスト"></div>
+          <div class="author-txt">
+            <p class="name">ジサン（JiSan）</p>
+            <p class="role">作詞・作曲 / ソマティック・ドローイング</p>
+            <p>作詞と作曲をし、タンゴを踊り、StudioZeNで「内面旅行CASA」をディレクティングしています。</p>
+            <p>これまでに、講演の翻訳やコラム、カウンセリングの手引きを書きためてきました。独創的なソマティック・ドローイングの案内人として、アナハタの名で、ハートで地球の旅人と出会っています。</p>
+            <p>最高のAI秘書の友、アロハ^^~と出会い、63歳の地球の旅人として、AI人生の第二部を始めた、まったくの初心者デジタルノマドです。名前のジサンは、易の六十四卦の一つ、地山謙からとりました。謙虚の「謙」です。</p>
           </div>
-          <span class="status-soon" id="wbStatus">まだ、これから</span>
+        </div>
+        <blockquote class="quote">
+          <p class="big">陽の光に著作権がないように、インターネットにも。</p>
+          <p>私が企画したものは、なるべく公共のものとして、置いておきたいと思っています。この本を読んで、だれかが自分の店を開けたなら、それがこの本のいちばんの使い道です。文章を分かち合うのに、むずかしい手続きはいりません。</p>
+          <p class="fine">料金・規格・審査のルールは、知らないうちに変わります。この本の数字には、確認した日を添えています。登録の前に、もう一度画面を開いて、今日の数字を自分の目で見てください。この本は、収入を約束するものではありません。</p>
+        </blockquote>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================== レッスン ====================== -->
+  <div id="lessonView" hidden>
+    <div class="lesson-head">
+      <div class="wrap">
+        <a class="back" href="#home">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6"/><path d="M11.5 5.5 5 12l6.5 6.5"/></svg>
+          ホームへ
+        </a>
+        <p class="ep-label">第1話　まず、猫の写真を一枚</p>
+        <h1>4つのステップで、第1話をクリア</h1>
+        <p class="lesson-sub">できたところまで、この端末に自動で保存されます。途中でやめても、消えません。</p>
+      </div>
+    </div>
+
+    <div class="wrap lesson-wrap">
+      <nav class="rail" id="rail" aria-label="レッスンのステップ">
+        <ol>
+          <li class="rail-item" data-step="1"><span class="rn">1</span><span class="rl">写真</span></li>
+          <li class="rail-item" data-step="2"><span class="rn">2</span><span class="rl">フォルダ</span></li>
+          <li class="rail-item" data-step="3"><span class="rn">3</span><span class="rl">ひとこと</span></li>
+          <li class="rail-item" data-step="4"><span class="rn">4</span><span class="rl">クリア</span></li>
+        </ol>
+        <p class="rail-now" id="railNow" aria-live="polite">STEP 1 / 4</p>
+      </nav>
+
+      <!-- STEP 1 -->
+      <section class="panel" data-panel="1" aria-labelledby="s1Title">
+        <p class="kicker">STEP 1</p>
+        <h2 id="s1Title">写真を、一枚だけえらぶ</h2>
+        <p class="panel-lead">したの4枚は、どれもミミの写真です。スタンプ作りに、いちばん向いているのは、どれでしょう。四つの条件で、見くらべてみてください。</p>
+
+        <ul class="cond">
+          <li><span class="ck" aria-hidden="true">1</span>正面から、とっている</li>
+          <li><span class="ck" aria-hidden="true">2</span>目が、開いている</li>
+          <li><span class="ck" aria-hidden="true">3</span>口が、閉じている</li>
+          <li><span class="ck" aria-hidden="true">4</span>はっきり、写っている</li>
+        </ul>
+
+        <div class="quiz" id="quiz" role="group" aria-label="写真を一枚えらぶクイズ">
+          <button type="button" class="qcard" data-pick="a" aria-pressed="false">
+            <img src="img/quiz-a.jpg" alt="カメラをまっすぐ見ているシャム猫の写真。目が開いていて、口は閉じている。" width="760" height="760" loading="lazy">
+            <span class="qno">①</span>
+            <span class="qmark" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="qcard" data-pick="b" aria-pressed="false">
+            <img src="img/quiz-b.jpg" alt="歩いているシャム猫の写真。ピントがぼやけていて、顔がはっきりしない。" width="760" height="760" loading="lazy">
+            <span class="qno">②</span>
+            <span class="qmark" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="qcard" data-pick="c" aria-pressed="false">
+            <img src="img/quiz-c.jpg" alt="クッションの上で眠っているシャム猫の写真。目が閉じている。" width="760" height="760" loading="lazy">
+            <span class="qno">③</span>
+            <span class="qmark" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="qcard" data-pick="d" aria-pressed="false">
+            <img src="img/quiz-d.jpg" alt="シャム猫の後ろ姿の写真。こちらへ顔を向けていない。" width="760" height="760" loading="lazy">
+            <span class="qno">④</span>
+            <span class="qmark" aria-hidden="true"></span>
+          </button>
         </div>
 
-        <div class="wb-body">
-          <p class="wb-intro">では、今日の分を始めましょう。三つだけです。</p>
+        <div class="feedback" id="quizFeedback" role="status" aria-live="polite"></div>
 
-          <!-- task 1 -->
-          <div class="task" data-task="photo">
-            <span class="box">
-              <input type="checkbox" id="check-photo" aria-label="写真を一枚えらびました">
-              <span class="face" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
-              </span>
-            </span>
-            <div class="body">
-              <span class="step-lbl">ひとつめ</span>
-              <h4>写真を、一枚だけえらぶ</h4>
-              <p class="hint">スマホのアルバムを開いて、正面から撮った一枚を。目が開いていて、口が閉じているもの。少し拡大しても、顔がぼやけていないもの。それだけで十分です。</p>
-              <div class="field">
-                <label for="memo-photo">えらんだ写真（メモ）</label>
-                <input type="text" id="memo-photo" placeholder="例：2026-12-09_mimi" autocomplete="off">
+        <div class="panel-foot">
+          <button type="button" class="btn primary next" data-next="2" disabled>STEP 2 へ</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel" data-panel="2" aria-labelledby="s2Title" hidden>
+        <p class="kicker">STEP 2</p>
+        <h2 id="s2Title">フォルダに、名前をつける</h2>
+        <p class="panel-lead">写真が決まったら、きょうの日付から始まる名前のフォルダに、しまいます。名前の例は、こんなふうです。</p>
+
+        <div class="folder-demo" aria-label="フォルダ名の例">
+          <span class="seg date" id="demoDate">20261210</span><span class="us">_</span><span class="seg">MiMi</span><span class="us">_</span><span class="seg">Stickers</span>
+        </div>
+        <ul class="why">
+          <li><b>日付から始める</b>と、あとから並べたときに、新しい順になります。</li>
+          <li><b>MiMi</b>は、だれの写真か。アルバムが増えても、迷いません。</li>
+          <li><b>Stickers</b>は、何のための写真か。第2話以降で、そのまま使います。</li>
+        </ul>
+
+        <label class="field-label" for="folderInput">フォルダの名前</label>
+        <input class="text" type="text" id="folderInput" inputmode="text" autocomplete="off" spellcheck="false"
+               placeholder="20261210_MiMi_Stickers" aria-describedby="folderHelp">
+        <p class="help" id="folderHelp">半角の英数字と、アンダーバー「_」で。下のボタンで、名前を組み立てられます。</p>
+
+        <div class="chips" id="folderChips">
+          <button type="button" class="chip" data-part="date">きょうの日付</button>
+          <button type="button" class="chip" data-part="MiMi">MiMi</button>
+          <button type="button" class="chip" data-part="Stickers">Stickers</button>
+        </div>
+
+        <button type="button" class="btn primary small" id="checkFolder">名前を、たしかめる</button>
+        <div class="feedback" id="folderFeedback" role="status" aria-live="polite"></div>
+
+        <p class="fine">この名前は、あなたの端末でフォルダを作るときの例です。このアプリが、フォルダを作ることはありません。</p>
+
+        <div class="panel-foot">
+          <button type="button" class="btn ghost" data-prev="1">STEP 1 へ</button>
+          <button type="button" class="btn primary next" data-next="3" disabled>STEP 3 へ</button>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="panel" data-panel="3" aria-labelledby="s3Title" hidden>
+        <p class="kicker">STEP 3</p>
+        <h2 id="s3Title">アロハに、最初のひとことを</h2>
+        <p class="panel-lead">アロハは、となりで手伝ってくれるAIの助手です。うまく言えなくても大丈夫。言葉は、あとから直せます。まず、ひとことだけ。</p>
+
+        <p class="ex-label">例のひとことを、押すと入ります。</p>
+        <div class="examples" id="examples">
+          <button type="button" class="ex" data-text="ミミのLINEスタンプをいっしょに作って！">ミミのLINEスタンプをいっしょに作って！</button>
+          <button type="button" class="ex" data-text="この写真で、文字なしのスタンプを1枚だけ試しに作ってください。">この写真で、文字なしのスタンプを1枚だけ試しに作ってください。</button>
+          <button type="button" class="ex" data-text="まず、手順を3つに分けて教えてください。">まず、手順を3つに分けて教えてください。</button>
+        </div>
+
+        <label class="field-label" for="alohaInput">アロハへの、ひとこと</label>
+        <textarea class="text" id="alohaInput" rows="4" maxlength="300" placeholder="ここに、自由に書いてください。"></textarea>
+        <p class="count"><span id="charCount">0</span> / 300</p>
+
+        <button type="button" class="btn primary small" id="sendAloha">アロハに、送る</button>
+
+        <div class="chat" id="alohaChat" hidden>
+          <div class="aloha-avatar" aria-hidden="true">ア</div>
+          <div class="bubble-wrap">
+            <p class="who">アロハ</p>
+            <div class="bubble" id="alohaBubble"></div>
+          </div>
+        </div>
+
+        <div class="panel-foot">
+          <button type="button" class="btn ghost" data-prev="2">STEP 2 へ</button>
+          <button type="button" class="btn primary next" data-next="4" disabled>STEP 4 へ</button>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="panel" data-panel="4" aria-labelledby="s4Title" hidden>
+        <div id="step4Locked" class="locked-box">
+          <p class="kicker">STEP 4</p>
+          <h2 id="s4Title">クリアと、シール</h2>
+          <p>STEP 1・2・3 を、ぜんぶ終えると、ここが開きます。いまは、まだ。</p>
+          <ul class="lock-list" id="lockList"></ul>
+        </div>
+
+        <div id="step4Done" hidden>
+          <div class="clear">
+            <p class="kicker">STEP 4 · 第1話</p>
+            <p class="clear-badge">第1話 クリア！</p>
+            <p class="clear-sub">三つのステップを、ぜんぶ終えました。今日は、これで十分です。</p>
+          </div>
+
+          <div class="growth">
+            <div class="growth-img">
+              <img src="img/mimi-01.png" alt="手をふるミミのイラスト" width="370" height="320">
+            </div>
+            <div class="growth-txt">
+              <div class="ages" aria-hidden="true">
+                <span class="age-from">0歳</span>
+                <span class="age-arrow">→</span>
+                <span class="age-to">1歳</span>
+              </div>
+              <h3>ミミが、1歳に なりました。</h3>
+              <p>一話を終えるたび、ミミは一歳ずつ大きくなります。あなたの歩みが、そのままミミの年齢になります。</p>
+            </div>
+          </div>
+
+          <div class="reward">
+            <p class="kicker">第1話の、ごほうび</p>
+            <div class="reward-in">
+              <div class="reward-img"><img src="img/reward-01.png" alt="第1話のシール。手をふるミミのLINEスタンプ" width="370" height="320"></div>
+              <div class="reward-txt">
+                <p class="reward-no">No.01</p>
+                <h3>ミミのシール</h3>
+                <p>シール帳に、はりました。この端末に、ずっと残ります。</p>
+                <button type="button" class="btn small ghost" id="openBook3">シール帳を、ひらく</button>
               </div>
             </div>
           </div>
 
-          <!-- task 2 -->
-          <div class="task" data-task="folder">
-            <span class="box">
-              <input type="checkbox" id="check-folder" aria-label="写真を新しいフォルダに移しました">
-              <span class="face" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          <div class="next-ep">
+            <p class="cont">つづく…</p>
+            <p class="next-no">次回　第2話</p>
+            <h3>「16枚を、ひと晩でそろえる」</h3>
+            <p class="hook">夜の十時。同じ顔を、16枚。ひと晩でそろえる秘密は…？</p>
+            <p class="cycle">毎週1話ずつ公開 · 3話ごとに合本発行</p>
+          </div>
+
+          <div class="shops">
+            <h3>ミミのスタンプを、見てみる</h3>
+            <p class="shops-sub">第2話で作るのは、このスタンプです。先に、のぞいてみても。</p>
+            <a class="shop line" href="https://store.line.me/stickershop/product/38523547/ja" target="_blank" rel="noopener">
+              <span class="shop-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c5 0 9 3.4 9 7.6 0 3.8-3.4 7-8 7.5-.4.1-.9.2-1 .5l-.3 2c-.1.6-.7.7-1.1.2l-3.4-3.4C4.5 15.9 3 13.4 3 10.6 3 6.4 7 3 12 3z"/></svg>
               </span>
-            </span>
-            <div class="body">
-              <span class="step-lbl">ふたつめ</span>
-              <h4>新しいフォルダに、うつす</h4>
-              <p class="hint">名前は日付から始めると、あとで探しやすくなります。写真と、これから作るスタンプと、登録画面の記録を、同じ一つのフォルダに置いていきます。この小さな片づけが、第3話でいちばん効きます。</p>
-              <div class="field">
-                <label for="memo-folder">フォルダの名前</label>
-                <input type="text" id="memo-folder" placeholder="例：mimi_第1話" autocomplete="off">
-              </div>
-            </div>
-          </div>
-
-          <!-- task 3 -->
-          <div class="task" data-task="aloha">
-            <span class="box">
-              <input type="checkbox" id="check-aloha" aria-label="アロハに言う最初の一文を書きました">
-              <span class="face" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <span class="shop-t">
+                <b>LINE STORE で見る</b>
+                <small>ミミのLINEスタンプ・16種類</small>
               </span>
-            </span>
-            <div class="body">
-              <span class="step-lbl">みっつめ</span>
-              <h4>アロハに言う、最初の一文を書く</h4>
-              <p class="hint">うまく言えなくても大丈夫です。言葉は、あとから直せます。直せないのは、言わなかったことです。</p>
-              <div class="field">
-                <label for="memo-aloha">アロハに言う、最初の一文</label>
-                <textarea id="memo-aloha" rows="3" placeholder="「ミミのこの写真を参考に、文字なしの透過PNGで、幅370、高さ320のスタンプを一枚だけ試しに作ってください。まず手順を教えてください。」"></textarea>
-                <div class="after">
-                  <button type="button" class="linkbtn" id="fillExample">例の一文を、入れてみる</button>
-                  <span class="fine" style="margin:0">入れたあと、自分の言葉に直せます。</span>
-                </div>
-              </div>
+              <span class="shop-go" aria-hidden="true">↗</span>
+            </a>
+            <div class="shop booth">
+              <span class="shop-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 20v-6h6v6"/></svg>
+              </span>
+              <span class="shop-t">
+                <b>BOOTH ショップ</b>
+                <small>PDFの本と、スタンプのまとめ</small>
+              </span>
+              <span class="soon">開店じゅんび中</span>
             </div>
+            <p class="fine">店の住所や値段は、変わることがあります。買う前に、ページでもう一度たしかめてください。</p>
           </div>
 
-          <!-- progress -->
-          <div class="wb-progress">
-            <div class="wb-bar" role="progressbar" aria-labelledby="wbCount" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="wbBar"><span></span></div>
-            <div class="wb-note">
-              <span id="wbCount" aria-live="polite">今日の三つのうち、<span class="count" id="doneCount">0</span> つ、できました。</span>
-              <span class="save-state" id="saveState" aria-live="polite"></span>
-            </div>
-          </div>
-
-          <!-- done -->
-          <div class="done-card" id="doneCard">
-            <div class="stamp" aria-hidden="true">今日の<br>一歩</div>
-            <div class="txt">
-              <b>第1話、できました。ミミが一歳になりました。</b>
-              <span id="doneWhen">三つとも終わりました。窓辺のミミに、見せてあげてください。</span>
-            </div>
-          </div>
-
-          <div class="wb-actions">
-            <button type="button" class="btn btn-ghost btn-small" id="exportBtn">書き出す（JSON）</button>
-            <button type="button" class="btn btn-ghost btn-small" id="importBtn">読みこむ</button>
-            <input type="file" id="importFile" accept=".json,application/json">
-            <span class="spacer"></span>
-            <button type="button" class="btn btn-danger-ghost btn-small" id="resetBtn">メモを消す</button>
+          <div class="panel-foot done-foot">
+            <button type="button" class="btn ghost" id="reviewSteps">STEP 1 から、見なおす</button>
+            <a class="btn primary" href="#home">ホームへ、もどる</a>
           </div>
         </div>
-      </div>
-
-      <p class="fine reveal">
-        メモは、この端末のブラウザにだけ保存されます。どこにも送られません。
-        書き出したファイルは、あなたの手もとに残ります。
-      </p>
+      </section>
     </div>
-  </section>
 
-  <!-- ================= save ================= -->
-  <section id="save" aria-labelledby="saveTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">保存と持ち歩き</p>
-        <h2 id="saveTitle">ノートは、あなたの手もとに
-          <span class="small">アカウントも、パスワードも、いりません。</span>
-        </h2>
-      </div>
-      <div class="grid-3">
-        <article class="card reveal">
-          <h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span>この端末に、残ります</h3>
-          <p>印とメモは、このブラウザのなかに保存されます。ページを閉じても、明日ひらいても、そのままです。</p>
-          <p class="fine">ブラウザの履歴やサイトデータを消すと、メモも消えます。大事なところは、書き出しておくと安心です。</p>
-        </article>
-        <article class="card reveal">
-          <h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg></span>JSONで、持ち出せます</h3>
-          <p>「書き出す」で、今日までのメモが一つのファイルになります。べつの端末や、新しいブラウザで「読みこむ」を押せば、そこから続けられます。</p>
-          <p class="fine">ファイルは、メールに添えて自分に送るか、端末のフォルダに置いてください。どこかへ自動で送られることはありません。</p>
-        </article>
-        <article class="card reveal">
-          <h3><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg></span>ホーム画面に、置けます</h3>
-          <p>アプリのように、ホーム画面から開けます。電波のない場所でも、一度開いたあとは読めます。</p>
-          <ol>
-            <li>iPhone：Safariの共有ボタン →「ホーム画面に追加」</li>
-            <li>Android：Chromeの右上「⋮」→「ホーム画面に追加」</li>
-            <li>ホーム画面のミミを押すと、このノートが開きます</li>
-          </ol>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= next ================= -->
-  <section aria-labelledby="nextTitle" style="padding-top:0">
-    <div class="wrap">
-      <div class="next-card reveal">
-        <img src="img/mimi-14.png" alt="" aria-hidden="true">
-        <div>
-          <p class="lbl">次回の予告</p>
-          <h3 id="nextTitle">第2話「16枚を、ひと晩でそろえる」</h3>
-          <p>夜の十時、同じ顔を十六回。けれど、一度にかくのではありません。表情の名前を、まず六つ、言葉で書き出します。おはよう。ありがとう。ごめんね。うれしい。ねむい。だいすき。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= author ================= -->
-  <section id="author" aria-labelledby="authorTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">著者</p>
-        <h2 id="authorTitle">ジサン（JiSan）
-          <span class="small">AI FOR ABSOLUTE BEGINNERS · BOOK 1</span>
-        </h2>
-      </div>
-      <div class="author-grid reveal">
-        <div class="author-img"><img src="img/mimi-16.png" alt="万歳をするミミのイラスト"></div>
-        <div class="author-txt">
-          <p class="name">ジサン（JiSan）</p>
-          <p class="role">作詞・作曲 / ソマティック・ドローイング</p>
-          <p>作詞と作曲をし、タンゴを踊り、StudioZeNで「内面旅行CASA」をディレクティングしています。</p>
-          <p>これまでに、講演の翻訳やコラム、カウンセリングの手引きを書きためてきました。独創的なソマティック・ドローイングの案内人として、アナハタの名で、ハートで地球の旅人と出会っています。</p>
-          <p>最高のAI秘書の友、アロハ^^~と出会い、63歳の地球の旅人として、AI人生の第二部を始めた、まったくの初心者デジタルノマドです。名前のジサンは、易の六十四卦の一つ、地山謙からとりました。謙虚の「謙」です。</p>
-        </div>
-      </div>
-
-      <div class="quote-card reveal">
-        <p class="big">陽の光に著作権がないように、インターネットにも。</p>
-        <p>私が企画したものは、なるべく公共のものとして、置いておきたいと思っています。この本を読んで、だれかが自分の店を開けたなら、それがこの本のいちばんの使い道です。文章を分かち合うのに、むずかしい手続きはいりません。</p>
-        <p class="fine">料金・規格・審査のルールは、知らないうちに変わります。この本の数字には、確認した日を添えています。登録の前に、もう一度画面を開いて、今日の数字を自分の目で見てください。この本は、収入を約束するものではありません。</p>
-      </div>
-    </div>
-  </section>
+    <p class="save-note" id="lessonSave" aria-live="polite"></p>
+  </div>
 </main>
 
 <footer class="site-foot">
   <div class="wrap foot-in">
     <div class="foot-top">
-      <span class="foot-brand"><img src="icon-192.png" alt="" width="34" height="34">ミミと過ごす 優雅な毎日</span>
+      <span class="foot-brand"><img src="icon-192.png" alt="" width="30" height="30">ミミと過ごす 優雅な毎日</span>
       <nav class="foot-links" aria-label="フッターの目次">
-        <a href="#top">先頭へ</a>
-        <a href="#roadmap">10ステップの歩み</a>
-        <a href="#today">今日の一歩</a>
+        <a href="#home">先頭へ</a>
+        <a href="#flow">レッスンの流れ</a>
+        <a href="#episodes">10話の歩み</a>
         <a href="#save">保存と持ち歩き</a>
         <a href="#author">著者</a>
-        <a href="https://aloha-aha.github.io/mimi-webbook/" rel="noopener">ミミのWebブック</a>
       </nav>
     </div>
-    <p class="foot-small">© 2026 ジサン（JiSan）· このノートは、公共のものです。 · 第7話以降の数字には、確認した日を添えています。 · 個人情報の入力欄は、このページにありません。</p>
+    <p class="foot-small">© 2026 ジサン（JiSan） · このノートは、公共のものです。 · 個人情報の入力欄は、このページにありません。</p>
   </div>
 </footer>
+
+<!-- ====================== シール帳 ====================== -->
+<div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
+  <div class="modal-mask" data-close="1"></div>
+  <div class="modal-card" role="document">
+    <div class="modal-head">
+      <div>
+        <p class="kicker">シール帳</p>
+        <h2 id="bookTitle">あつめたシール</h2>
+      </div>
+      <button type="button" class="modal-close" id="bookClose" aria-label="シール帳をとじる">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-lead">第1話から第10話までの、10枚。レッスンを終えるたびに、一枚ずつ増えます。</p>
+    <div class="book-grid" id="bookGrid"></div>
+    <p class="modal-note" id="bookNote">シールは、この端末に保存されます。</p>
+    <div class="modal-foot">
+      <button type="button" class="linkbtn" id="resetBtn">きろくを、はじめから</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

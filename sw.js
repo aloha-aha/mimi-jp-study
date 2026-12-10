@@ -2,7 +2,7 @@
    ミミがそっと支えてくれる、やさしいAIの小さな一歩 — オフライン用
    一度開いたページは、電波のない場所でも読めます。
    ===================================================================== */
-const CACHE = "mimi-jp-step-v1";
+const CACHE = "mimi-jp-step-v2";
 const SHELL = [
   "./",
   "index.html",
@@ -16,10 +16,23 @@ const SHELL = [
   "apple-touch-icon.png",
   "img/cover.jpg",
   "img/mimi-01.png",
-  "img/mimi-03.png",
-  "img/mimi-14.png",
   "img/mimi-15.png",
-  "img/mimi-16.png"
+  "img/mimi-16.png",
+  "img/quiz-a.jpg",
+  "img/quiz-b.jpg",
+  "img/quiz-c.jpg",
+  "img/quiz-d.jpg",
+  "img/reward-01.png",
+  "img/s01.png",
+  "img/s02.png",
+  "img/s03.png",
+  "img/s04.png",
+  "img/s05.png",
+  "img/s06.png",
+  "img/s07.png",
+  "img/s08.png",
+  "img/s09.png",
+  "img/s10.png"
 ];
 
 self.addEventListener("install", (event) => {

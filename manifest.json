@@ -1,68 +1,34 @@
 {
   "name": "ミミと過ごす 優雅な毎日 ― はじめての10ステップ",
   "short_name": "ミミと10ステップ",
-  "description": "ミミがそっと支えてくれる、やさしいAIの小さな一歩。今日はひとつだけ、自分の手で。",
+  "description": "写真は一枚、お金は0円。4つの小さなステップで、第1話をクリア。ミミが一歳ずつ育ち、シールが一枚ずつ増えます。",
   "lang": "ja",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#FFF9FB",
-  "theme_color": "#FFF9FB",
-  "categories": [
-    "education",
-    "books",
-    "productivity"
-  ],
+  "background_color": "#FFFBF7",
+  "theme_color": "#FFF9F6",
+  "categories": ["education", "books", "productivity"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     {
-      "name": "今日の一歩",
-      "short_name": "今日の一歩",
-      "url": "./#today",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "name": "第1話のレッスン",
+      "short_name": "レッスン",
+      "url": "./#lesson",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "10ステップの歩み",
-      "short_name": "歩み",
-      "url": "./#roadmap",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "name": "10話の歩み",
+      "short_name": "10話",
+      "url": "./#episodes",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
